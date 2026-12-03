@@ -259,8 +259,20 @@ class DatabaseStorageService
             $contextProperties
         );
 
+        $sitesNode = $context->getNode(SiteService::SITES_ROOT_PATH);
+        if (!$sitesNode instanceof NodeInterface) {
+            // The sites root node does not exist in this dimension combination --> try the next one
+            $nextDimensions = next($this->preparedDimensions);
+
+            if ($nextDimensions !== false) {
+                return $this->getFormElementsNodeData($nextDimensions);
+            }
+
+            return null;
+        }
+
         // Find the finisher belonging to the formStorageIdentifier
-        $q = new FlowQuery([$context->getNode(SiteService::SITES_ROOT_PATH)]);
+        $q = new FlowQuery([$sitesNode]);
         $finisherNodes = $q->find(
             "[instanceof Wegmeister.DatabaseStorage:DatabaseStorageFinisher][identifier='" . $this->formStorageIdentifier . "']"
         )->get();
